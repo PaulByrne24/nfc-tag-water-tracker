@@ -1,20 +1,19 @@
 import sqlite3
 from datetime import datetime as dt
-from flask import Flask, render_template, g
+import kivy
+from kivy.app import App
+from kivy.uix.label import Label
 
 # con = sqlite3.connect("water_data.db")
 # cur = con.cursor()
 # cur.execute("CREATE TABLE data(id INTEGER PRIMARY KEY AUTOINCREMENT, date, litre, hour)")
 # con.commit()
 
-app = Flask(__name__)
-
 def get_db(): # g is a temporary "storage unit" provided by Flask, it can store connections and other things as long as the flask server is on. G stays alive along with it's connection to the database as long as the server is on
     if "connection" not in g:
         g.conn = sqlite3.connect("water_data.db") # if no connection in g exists it creates one, if one does it simply returns it
     return g.conn # the goal of this was to reduce unnecessary power opening and closing connections in every function
 
-@app.teardown_appcontext
 def close_db(exception=None):
     db = g.pop("connection", None)
     if db is not None:
@@ -62,17 +61,5 @@ def del_row():
 
 
 """
-Additional note, I think I added too many variables. Clean up code.
+Will make definite app version of the program. Using Kivy
 """
-
-@app.route("/drink")
-def litre_drink():
-    add_new_row()
-    return "You drank another litre!"
-
-@app.route("/stats")
-def show_stats():
-    return render_template("text.html", display_date=read_day()[0], total_litres=read_day()[1], drinking_times=read_day()[2])
-
-if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0")
